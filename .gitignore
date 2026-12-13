@@ -15,3 +15,6 @@ dist/
 .vscode/
 data/*
 !data/.gitkeep
+
+# Phase 2 CSVs, manifests, and verification reports are reproducible local artifacts.
+data/generated/
