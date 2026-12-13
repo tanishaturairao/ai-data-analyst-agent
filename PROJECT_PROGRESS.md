@@ -1,21 +1,23 @@
 # Project Progress
 
 ## Current phase
-Phase 2 — PostgreSQL database design and realistic sample dataset (completed and verified).
+Phase 3 — Python database access, SQL analytics, and Pandas integration (completed and verified).
 
 ## Completed phases
 - Phase 1: modular project structure, isolated Python environment, pinned dependencies, validated environment configuration, reusable console logging, executable startup check, pytest tests, local Git initialization, and README.
 
 - Phase 2: PostgreSQL database and dedicated owner, normalized schema, constraints/indexes, deterministic CSV generation, transactional COPY loading, analytics verification, tests and updated documentation.
 
+- Phase 3: reusable read-only query executor, Pandas integration, 16 business analytics functions, typed summary, CLI demo, unit/integration/reconciliation tests, and updated documentation.
+
 ## Important architecture decisions
 - Python 3.12.10 is the detected and verified interpreter. Use `python`; the `py` launcher reports no installed versions.
-- `.venv` isolates dependencies. Five direct packages are installed across Phases 1–2; their required dependencies are recorded in requirements-lock.txt.
+- `.venv` isolates dependencies. Six direct packages are installed across Phases 1–3; their required dependencies are recorded in requirements-lock.txt.
 - Pydantic Settings reads a project-relative `.env`; process environment variables take precedence. Validation rejects unknown file keys, blank names, and invalid environment/log-level values.
 - Configuration is loaded on demand, avoiding import-time side effects. Invalid configuration produces a nonzero exit and an error naming fields without exposing their values.
 - Standard-library logging is initialized by the entry point. No external logging framework is needed.
 - pytest configuration lives in pyproject.toml. Tests cover defaults, file loading, environment precedence, invalid configuration, and CLI success/failure.
-- app/database contains only a minimal Phase 2 connection helper. AI agents, Pandas, visualizations, API and UI remain unimplemented.
+- app/database centralizes setup connections and read-only analytics execution. app/analytics provides trusted SQL/Pandas reports. AI agents, visualizations, API and UI remain unimplemented.
 - `.env`, `.venv`, caches, logs, and generated data are ignored by Git.
 - Added requirements-lock.txt to record the resolved environment alongside the direct dependency list.
 
@@ -45,7 +47,6 @@ Phase 2 — PostgreSQL database design and realistic sample dataset (completed a
 - December 2026 contains one day; electronics-heavy synthetic baskets produce high AOV. Tax, refunds/partial returns, historical addresses/segments and inventory movements are not modeled.
 
 ## Future phases
-3. Python database access, SQL analytics, and Pandas integration.
 4. Plotly analytics and manual dashboard.
 5. Natural-language-to-SQL LLM engine.
 6. SQL safety, schema intelligence, and LangGraph workflow.
@@ -53,7 +54,7 @@ Phase 2 — PostgreSQL database design and realistic sample dataset (completed a
 8. Evaluations, automated tests, Docker, deployment, README polish, demo preparation, and resume metrics.
 
 ## Next phase
-Phase 3 — Python database access, SQL analytics, and Pandas integration.
+Phase 4 — Plotly analytics and manual dashboard.
 Await explicit user instruction before starting.
 
 ## Git checkpoint
@@ -92,5 +93,39 @@ Commit: `c4c92cb` — `chore: initialize AI data analyst project foundation`
 - Initial tests failed because the bundled DLL was blocked; pure-Python Psycopg fixed execution without disabling security. Restricted localhost connections needed approved execution access.
 
 ## Phase 2 Git checkpoint
-Local changes only; no commit or push performed. Phase 1's pushed checkpoint remains documented above.
+Phase 2 was subsequently committed as `ef4db52` (`feat: add PostgreSQL ecommerce database and synthetic dataset`), observed at the start of Phase 3. No Phase 3 commit or push has been made.
 Suggested commit: `feat: add PostgreSQL ecommerce database and synthetic dataset`
+
+
+## Phase 3 implementation decisions
+- Python 3.12.10; Pandas 3.1.2 is the only new direct dependency. Transitive additions: NumPy 2.5.5 and python-dateutil 4.0.0. Existing tzdata 2026.6 satisfies the timezone dependency.
+- app/database/connection.py centralizes connections, secret handling and timeouts. Setup calls remain write-capable; executor calls always request read-only transactions.
+- app/database/executor.py provides execute_query and query_dataframe with bound parameters, single prepared SELECT/WITH statements, 30-second statement timeout, 10,000-row result cap, cursor metadata for empty frames and safe errors/logging.
+- app/core/errors.py defines connection, query, input-validation and missing-entity errors. Raw SQL, parameters and secrets are excluded from errors/logs.
+- app/analytics modules: summary, revenue, products, customers and orders; shared validation and a frozen BusinessSummary dataclass. The public package exports all 16 report functions.
+- PostgreSQL performs joins/filtering/aggregation before Pandas receives results. Pandas handles dates, AOV report sorting, status percentages and CLI presentation.
+- Currency remains Decimal for exact comparisons; dates in monthly/customer DataFrames become datetime columns. Summary dates remain Python date objects.
+- Filters use [start_date, end_date) calendar-date bounds; dynamic values are bound, not interpolated. Geographic/category limits may be None; top-N reports use integers 1–100.
+- Revenue semantics unchanged: delivered merchandise after both discounts, excluding shipping. Product/category reports reuse delivered_item_revenue.
+
+## Phase 3 verification performed
+- Normal pytest: 63 passed, 23 skipped in 1.91s; live tests are opt-in through RUN_DB_TESTS.
+- Complete pytest with RUN_DB_TESTS=1: 86 passed in 22.46s (all 23 live integration tests included).
+- All Phase 1 and Phase 2 tests preserved and passing.
+- Exact Decimal reconciliation passed for monthly, city, state, category, payment, category-performance and customer-segment reports: INR 837,060,300.13 each.
+- Verified 4,000 customers; 24,000 orders; 21,180 delivered; INR 39,521.26 AOV; 383 active products; 10 cities; range 2025-01-01 through 2026-12-01.
+- Verified positive/negative input validation, parameter handling, date/city filters, ranking, missing IDs, empty-result columns and Decimal preservation.
+- PostgreSQL reports transaction_read_only=on; a write inside a CTE failed with SQLSTATE 25006; multiple commands were rejected; a subsequent query succeeded.
+- Startup and analytics demo completed successfully; pip check reported no broken requirements.
+- Automated runs reused the documented process-local pure-Python Psycopg setting and PostgreSQL bin PATH. Live tests required approved localhost access from the execution environment.
+
+## Phase 3 limitations
+- Trusted SQL only: this is not the Phase 6 parser/allowlist or restricted AI role. The development role still owns the database, and Phase 2 setup utilities intentionally retain write capability.
+- One connection per query; separate reports are separate snapshots under concurrent writes. No pooling or caching yet.
+- Decimal columns use object dtype; float conversion for future charts must be deliberate. Empty generic DataFrames preserve columns but may have object dtype.
+- Months without sales are omitted; no automatic gap filling or growth metric. December 2026 is partial.
+- Integration fixture counts assume the default Phase 2 dataset.
+
+## Phase 3 Git checkpoint
+Local changes only; no commit or push performed.
+Suggested commit: `feat: add Python analytics layer with pandas`

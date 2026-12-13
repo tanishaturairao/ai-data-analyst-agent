@@ -1,7 +1,7 @@
 # AI Data Analyst Agent
 
 ## Project Overview
-A portfolio project that will answer business questions using a PostgreSQL database. **Phases 1 and 2:** Python foundation plus a PostgreSQL ecommerce schema and reproducible synthetic dataset. Both phases are completed and verified; see PROJECT_PROGRESS.md for results.
+A portfolio project that will answer business questions using a PostgreSQL database. **Phases 1–3:** Python foundation, a PostgreSQL ecommerce dataset, and reusable SQL/Pandas analytics. All three phases are completed and verified; see PROJECT_PROGRESS.md for results.
 
 ## Problem Statement
 Business users need understandable answers from data without writing SQL. The planned application will translate questions into validated, read-only queries and explain results with charts.
@@ -9,26 +9,26 @@ Business users need understandable answers from data without writing SQL. The pl
 ## Planned Features
 - Natural-language questions and structured SQL generation.
 - Database permissions, SQL validation, approved tables, and query limits.
-- Pandas analysis, trusted Plotly chart generation, and explanations.
+- Plotly charts and AI explanations built on the implemented Pandas analytics.
 - LangGraph orchestration, FastAPI backend, and Streamlit frontend.
 - Evaluation cases, Docker packaging, and portfolio documentation.
 
-AI-generated queries, analysis, charts, APIs, and UI remain planned. Phase 2 provides the database and hand-written SQL examples. Model-generated SQL will be untrusted; arbitrary model-generated Python will never be executed.
+AI-generated queries, charts, APIs, and UI remain planned. Phases 2–3 provide the database, trusted SQL examples, and reusable Python/Pandas analytics. Model-generated SQL will be untrusted; arbitrary model-generated Python will never be executed.
 
 ## Planned Architecture
 User → Streamlit → FastAPI → LangGraph → schema inspection → SQL generation → validation → read-only PostgreSQL → Pandas analysis → Plotly charts → explanation.
 
-Phase 1 provides configuration and logging. Phase 2 supplies the PostgreSQL database, sample data, and trusted verification SQL. The AI and application layers remain future work.
+Phase 1 provides configuration and logging. Phase 2 supplies the PostgreSQL database, sample data, and trusted verification SQL. Phase 3 adds the read-only query executor and Python/Pandas analytics. AI orchestration, charts, API and UI remain future work.
 
 ## Technology Stack
-**Installed now:** Python 3.12.10, PostgreSQL 18.7, Psycopg 3.3.10, Pydantic, Pydantic Settings, python-dotenv, pytest. Python provides logging and virtual environments without extra packages. Git is available for version control; the repository is hosted on GitHub.
+**Installed now:** Python 3.12.10, PostgreSQL 18.7, Psycopg 3.3.10, Pandas 3.1.2, Pydantic, Pydantic Settings, python-dotenv, pytest. Python provides logging and virtual environments without extra packages. Git is available for version control; the repository is hosted on GitHub.
 
-**Planned:** Pandas, Plotly, an LLM API, LangGraph, FastAPI, Streamlit, and Docker.
+**Planned:** Plotly, an LLM API, LangGraph, FastAPI, Streamlit, and Docker.
 
 ## Development Phases
 1. Project foundation and Python environment — completed.
 2. PostgreSQL database design and realistic sample dataset — completed.
-3. Python database access, SQL analytics, and Pandas integration — pending.
+3. Python database access, SQL analytics, and Pandas integration — completed.
 4. Plotly analytics and manual dashboard — pending.
 5. Natural-language-to-SQL LLM engine — pending.
 6. SQL safety, schema intelligence, and LangGraph workflow — pending.
@@ -36,7 +36,7 @@ Phase 1 provides configuration and logging. Phase 2 supplies the PostgreSQL data
 8. Evaluations, tests, Docker, deployment, documentation, and demo — pending.
 
 ## Current Status
-Phases 1 and 2 are completed. The PostgreSQL database is created, populated, and verified. No AI integrations, Pandas pipeline, charts, API, or UI exist yet. See PROJECT_PROGRESS.md for verification and decisions.
+Phases 1–3 are completed. The database is populated and verified, and the Python analytics API returns typed summaries and Pandas DataFrames. No AI integrations, charts, API server, or UI exist yet. See PROJECT_PROGRESS.md for verification and decisions.
 
 ## Local Setup
 Run these PowerShell commands from the project directory. Python 3.12 is the tested baseline; compatibility of future dependencies will be checked in their respective phases.
@@ -55,7 +55,7 @@ If PowerShell blocks activation, activation is optional: use `.\.venv\Scripts\py
 
 On the detected machine, `python` works but `py --list-paths` reports no installations. Use `python`, not `py`, for setup.
 
-`requirements.txt` pins the five direct dependencies actually installed. `requirements-lock.txt` records their full resolved dependency set; use `python -m pip install -r requirements-lock.txt` to reproduce the verified Windows environment more precisely. Review and refresh dependencies deliberately as the project develops.
+`requirements.txt` pins the six direct dependencies actually installed. `requirements-lock.txt` records their full resolved dependency set; use `python -m pip install -r requirements-lock.txt` to reproduce the verified Windows environment more precisely. Review and refresh dependencies deliberately as the project develops.
 
 ### Configuration and code layout
 - `app/core/config.py`: Pydantic Settings reads environment variables and `.env`, then validates types and allowed values. Pydantic supplies field validation; python-dotenv parses the file through Pydantic Settings.
@@ -65,7 +65,7 @@ On the detected machine, `python` works but `py --list-paths` reports no install
 - `app/core/logging_config.py`: reusable console logging. Logs go to stderr and respect the configured threshold; INFO startup messages are intentionally hidden at WARNING or higher.
 - `app/main.py`: loads settings, configures logging, reports startup, and exits. Invalid settings produce an error naming the affected fields and exit code 1 without printing their values.
 - `tests/test_smoke.py`: pytest checks defaults, precedence, invalid settings, and real subprocess startup.
-- `app/database/connection.py` is a minimal Phase 2 connection helper; `agents/`, `analytics/`, and `visualization/` remain empty package placeholders under `app/`. `__init__.py` marks a Python package.
+- `app/database/connection.py` centralizes connections; `executor.py` runs read-only analytics. `app/analytics/` contains modular business reports. `agents/` and `visualization/` remain placeholders. `__init__.py` marks a Python package.
 - `data/` and `scripts/` contain `.gitkeep` placeholders so Git retains the directories. Generated CSVs, manifests, and verification reports are ignored and reproducible.
 - `pyproject.toml` holds pytest settings only. Packaging and extra tooling are unnecessary for this phase.
 
@@ -98,7 +98,7 @@ INFO | __main__ | Phase 1 environment check successful
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-Phase 1 tests are preserved. Phase 2 tests check deterministic data, references, amounts, CSV integrity, and configuration. Live database tests are opt-in (see below); normal tests require no running server.
+Phase 1 and Phase 2 tests are preserved. Phase 3 tests additionally check argument validation, read-only execution, parameter binding, safe errors, DataFrame contracts, real analytics results and exact revenue reconciliation. Live database tests are opt-in (see below); normal tests require no running server.
 
 ## Git Checkpoint
 GitHub repository: [https://github.com/tanishaturairao/ai-data-analyst-agent](https://github.com/tanishaturairao/ai-data-analyst-agent)
@@ -263,7 +263,7 @@ Premium AOV is INR 62,031.69 versus regular INR 20,643.01; Hyderabad has the hig
 
 All 15 analytics queries ran; all nine quality audits returned zero violations. All database constraints are validated. Six explicit indexes plus eight primary/unique indexes exist (14 total). Development role has no superuser, createdb, createrole, or replication privileges.
 
-Tests: normal suite **23 passed, 4 skipped** (2.70s); with RUN_DB_TESTS=1, **27 passed** (5.72s). Phase 1 startup still succeeds; `pip check` reports no broken requirements.
+Historical Phase 2 verification: normal suite **23 passed, 4 skipped** (2.70s); with RUN_DB_TESTS=1, **27 passed** (5.72s). Current Phase 3 results appear below. Phase 1 startup still succeeds; `pip check` reports no broken requirements.
 
 
 ### Windows DLL troubleshooting
@@ -309,3 +309,115 @@ Keep the existing `.env` so setup can reuse the development role password. The d
 16. **Credentials in .env:** secrets stay out of tracked code and vary by environment. `.env` is plaintext, not a vault, and must remain private and ignored.
 17. **Transaction:** a group of database changes either commits together or rolls back together; a failed load leaves no partial dataset.
 18. **Future text-to-SQL:** table definitions, relationships and verified example queries will help the model construct joins and aggregates. Generated SQL must still pass later validation and read-only permission checks before execution.
+
+
+## Python Analytics Layer
+Phase 3 provides a reusable API for trusted business analytics. It has no AI, charts, web server, or UI. Future tools can call the public functions from `app.analytics` without handling credentials or repeating SQL.
+
+### Database access and safety boundary
+- `app/database/connection.py`: creates context-managed Psycopg connections from validated settings. Connections open only on demand. Phase 2 setup utilities retain write access; analytics request `read_only=True`. Connection timeout is 10 seconds; analytics statement timeout is 30 seconds (setup remains 120 seconds).
+- `app/database/executor.py`: `execute_query(sql, params=None)` returns dictionaries; `query_dataframe(sql, params=None)` returns a DataFrame. Both use the same read-only execution path and close connections after success/failure.
+- SQL must begin with SELECT or WITH. Psycopg's prepared extended protocol rejects multiple commands. PostgreSQL rejects permanent-table writes even inside a WITH query. Results beyond 10,000 rows raise an error rather than silently truncating.
+- Queries are **trusted application code only**. This lightweight guard is not a complete SQL parser, malicious-query sandbox, allowlist, or final AI permission boundary. The development role still owns the database. Phase 6 must add a restricted role and full validation before model-generated SQL is accepted.
+- `app/core/errors.py` defines DatabaseConnectionError, QueryExecutionError, AnalyticsValidationError and EntityNotFoundError. Query failures expose SQLSTATE codes, not raw SQL/parameters/connection strings. DEBUG logs include elapsed query time and row count; failures log safe error types/codes.
+
+### Why PostgreSQL aggregates before Pandas
+SQL performs JOIN, WHERE, GROUP BY, SUM and COUNT where the data lives. Python receives compact analytical results instead of entire order/item tables. Pandas then handles labelled columns, date conversion, sorting, percentage calculations and CLI presentation. This avoids unnecessary transfer and memory use. No SQLAlchemy or separate direct NumPy dependency was added: Pandas is the only new direct package, while NumPy and python-dateutil are its dependencies.
+
+### Public analytics functions
+All functions except `get_business_summary` return Pandas DataFrames. They are exported from `app.analytics`.
+
+| Module | Function | Result/filters |
+|---|---|---|
+| summary | `get_business_summary()` | Frozen BusinessSummary dataclass: all customers/orders, delivered count/revenue/AOV, active products, city count, actual first/last order dates |
+| revenue | `get_monthly_revenue(start_date=None, end_date=None, city=None)` | month, revenue, order_count, average_order_value; delivered only |
+| revenue | `get_revenue_by_city(limit=None, *, start_date=None, end_date=None)` | city, revenue, delivered order_count |
+| revenue | `get_revenue_by_state(limit=None, *, start_date=None, end_date=None)` | state, revenue, delivered order_count |
+| revenue | `get_revenue_by_category(limit=None)` | category_id, category_name, allocated revenue |
+| revenue | `get_revenue_by_payment_method()` | payment_method, revenue, delivered order_count |
+| products | `get_top_products_by_revenue(limit=10)` | product ID/name, delivered quantity, allocated revenue, distinct delivered order_count |
+| products | `get_top_products_by_quantity(limit=10)` | Same columns, ranked by delivered quantity |
+| products | `get_category_performance()` | All categories, product_count, distinct delivered order_count, quantity, revenue |
+| products | `get_product_performance(product_id)` | One row including current catalogue attributes and delivered sales; missing ID raises EntityNotFoundError |
+| customers | `get_top_customers_by_lifetime_value(limit=10)` | Delivered buyers ranked by net delivered merchandise lifetime_value |
+| customers | `get_customer_segment_summary()` | Customer count including nonbuyers, total_orders across statuses, delivered_orders, revenue, delivered AOV |
+| customers | `get_customer_activity(customer_id)` | One-row profile, all-order activity dates/count, delivered count/LTV; missing ID raises EntityNotFoundError |
+| orders | `get_order_status_summary()` | All-status order_count and derived percentage |
+| orders | `get_average_order_value_by_segment()` | Segment, delivered_orders, delivered merchandise AOV |
+| orders | `get_orders_by_month(start_date=None, end_date=None, city=None)` | month, all-status order_count and delivered_orders |
+
+Optional limits on geographic/category reports allow None for all groups; other limits must be integers 1–100. IDs must be positive integers; booleans are rejected as IDs/limits. Ranking ties are resolved by stable IDs/names.
+
+Date filters require Python `datetime.date` (not arbitrary strings or datetime objects). The start is inclusive and end is exclusive: `[start_date, end_date)`. Equal bounds produce an empty interval; a reversed range raises AnalyticsValidationError. Summary `start_date`/`end_date` are instead actual observed minimum/maximum dates. City matching is exact and case-sensitive; use `Bengaluru` for this dataset. Only relevant functions accept filters; no arbitrary identifier or SQL-expression parameters are exposed.
+
+### DataFrame contracts and money
+- Raw rows preserve Python Decimal/date values. DataFrame money also remains Decimal (`object` dtype) for exact reconciliation; no automatic float conversion is performed.
+- Monthly columns and customer activity dates become Pandas datetime columns; missing activity dates become NaT. Monthly counts are integer columns. Other nonempty count/ID columns are inferred as integers.
+- Empty generic results retain their SQL column names; pandas may infer object dtypes for empty columns. Missing groups/months are not fabricated as zeros.
+- AOV is rounded to two decimal places in SQL; undefined AOV is None. Existing products/customers with no sales return zero counts/revenue, not a not-found error.
+- Money is INR. Revenue excludes shipping and all non-delivered statuses, after both item and order-level discounts. Product/category queries reuse `delivered_item_revenue`; order-level queries use delivered `total_amount - shipping_amount`.
+- Quantity means units on delivered order items. `current_unit_price` in a product profile is catalogue metadata, not its historical sales price. Category order counts are distinct within each category and are **not additive across categories** because an order may contain several categories.
+- Percentage columns use presentation floats rounded to two decimals and may sum to 99.99/100.01. Currency remains exact.
+
+Example:
+
+```python
+from datetime import date
+from app.analytics import get_business_summary, get_monthly_revenue, get_revenue_by_city
+
+summary = get_business_summary()
+cities = get_revenue_by_city(limit=3)
+monthly = get_monthly_revenue(date(2025, 1, 1), date(2026, 1, 1), city="Hyderabad")
+assert sum(get_monthly_revenue()["revenue"]) == summary.delivered_revenue
+```
+
+Actual top-city DataFrame:
+
+```text
+     city      revenue  order_count
+Hyderabad 206686097.08         5066
+Bengaluru 186659176.30         4580
+   Mumbai 105893618.58         2885
+```
+
+### Run the analytics demo
+From the project root, with the existing `.env`:
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.run_analytics_demo
+```
+
+The demo prints the summary, top five cities/products, last six revenue months and customer segments. Printing is intentional for this CLI; operational events use logging. If Psycopg's bundled DLL is blocked, apply the process-local Windows settings documented above before running commands.
+
+### Phase 3 verification
+```powershell
+.\.venv\Scripts\python.exe -m app.main
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m pip check
+$env:RUN_DB_TESTS = '1'
+.\.venv\Scripts\python.exe -m pytest
+Remove-Item Env:RUN_DB_TESTS
+```
+
+Actual results: **63 passed, 23 skipped in 1.91s** without live tests; **86 passed in 22.46s** with live tests enabled (including all earlier-phase tests). Startup and demo succeed; pip check reports no broken requirements.
+
+The demo reports 4,000 customers, 24,000 orders, 21,180 delivered orders, 383 active products, 10 cities, INR 837,060,300.13 delivered revenue and INR 39,521.26 AOV. Monthly, city, state, category, payment, category-performance and customer-segment revenue each reconcile exactly to the same total. Filters, ranking order, missing IDs, read-only CTE rejection and multi-command rejection were verified against PostgreSQL.
+
+Integration tests assume the default Phase 2 seed-42 dataset; regenerate a separate test database or update fixture expectations intentionally if replacing it. Each query opens its own connection/snapshot; a multi-report demo is not an atomic snapshot under concurrent writes. No connection pool is needed for this local phase. Monthly results omit months without sales, and December 2026 remains partial.
+
+### Phase 3 Learning Notes
+1. **Separate database layer:** puts connection settings, cleanup and error behavior in one place.
+2. **No scattered connections:** reports share the same timeouts and transaction rules instead of duplicating them.
+3. **Connection:** a session between Python and PostgreSQL.
+4. **Cursor:** executes a statement and retrieves its result metadata/rows within that connection.
+5. **Parameterized SQL:** sends SQL structure and values separately, using placeholders such as `%s`.
+6. **Why parameters matter:** quotes and SQL-looking text remain data; they cannot rewrite the intended query structure.
+7. **SQL versus Pandas aggregation:** SQL groups data in the server; Pandas groups data already loaded into Python memory.
+8. **Heavy work first in PostgreSQL:** reduces transferred rows and Python memory use and lets the database plan joins/filtering.
+9. **DataFrame:** a labelled two-dimensional table with typed columns.
+10. **Why DataFrames help:** convenient filtering, derived columns, comparisons and future chart inputs.
+11. **Rows versus DataFrame:** raw rows are Python records; a DataFrame adds column-oriented operations and indexing.
+12. **Separation of concerns:** database mechanics, business definitions and presentation have different modules.
+13. **Future AI tools:** named functions with validated arguments give tools predictable operations and outputs; no AI is implemented now.
+14. **Revenue consistency:** differing discount/shipping/status rules would produce contradictory reports.
+15. **Reconciliation tests:** verify independently grouped totals equal the authoritative total and expose missing rows or double counting.
