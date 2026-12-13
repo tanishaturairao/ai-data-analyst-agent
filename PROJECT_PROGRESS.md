@@ -14,7 +14,7 @@ Phase 1 — Project foundation and Python environment (completed).
 - Standard-library logging is initialized by the entry point. No external logging framework is needed.
 - pytest configuration lives in pyproject.toml. Tests cover defaults, file loading, environment precedence, invalid configuration, and CLI success/failure.
 - Future component directories are placeholders only. No future-phase functionality is implemented.
-- `.env`, `.venv`, caches, logs, and generated data are ignored by Git. No remote, commit, push, or GitHub repository was created.
+- `.env`, `.venv`, caches, logs, and generated data are ignored by Git.
 - Added requirements-lock.txt to record the resolved environment alongside the direct dependency list.
 
 ## Installed technologies
@@ -53,4 +53,8 @@ Phase 2 — PostgreSQL database design and realistic sample dataset.
 Await explicit user instruction before starting.
 
 ## Git checkpoint
-Suggested commit message: `chore: initialize AI data analyst project foundation`
+Phase 1 has been committed and pushed to the `main` branch.
+
+GitHub repository: [https://github.com/tanishaturairao/ai-data-analyst-agent](https://github.com/tanishaturairao/ai-data-analyst-agent)
+
+Commit: `c4c92cb` — `chore: initialize AI data analyst project foundation`

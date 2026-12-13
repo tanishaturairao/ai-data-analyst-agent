@@ -21,9 +21,9 @@ User → Streamlit → FastAPI → LangGraph → schema inspection → SQL gener
 Phase 1 implements only the shared configuration and logging foundation.
 
 ## Technology Stack
-**Installed now:** Python 3.12.10, Pydantic, Pydantic Settings, python-dotenv, pytest. Python provides logging and virtual environments without extra packages. Git is available for version control.
+**Installed now:** Python 3.12.10, Pydantic, Pydantic Settings, python-dotenv, pytest. Python provides logging and virtual environments without extra packages. Git is available for version control; the repository is hosted on GitHub.
 
-**Planned:** PostgreSQL, SQL, Pandas, Plotly, an LLM API, LangGraph, FastAPI, Streamlit, Docker, and GitHub.
+**Planned:** PostgreSQL, SQL, Pandas, Plotly, an LLM API, LangGraph, FastAPI, Streamlit, and Docker.
 
 ## Development Phases
 1. Project foundation and Python environment — completed.
@@ -101,10 +101,6 @@ INFO | __main__ | Phase 1 environment check successful
 Seven test cases are expected to pass. Tests use temporary configuration and controlled environment variables. They verify the CLI exits with 0 for valid settings and 1 for an invalid log level.
 
 ## Git Checkpoint
-A local repository is initialized. Nothing has been committed or pushed; no GitHub repository was created. Review files before committing:
+GitHub repository: [https://github.com/tanishaturairao/ai-data-analyst-agent](https://github.com/tanishaturairao/ai-data-analyst-agent)
 
-```powershell
-git status --short
-git add .
-git commit -m "chore: initialize AI data analyst project foundation"
-```
+Phase 1 has been committed and pushed to the `main` branch.
